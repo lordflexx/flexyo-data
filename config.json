@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31T15:17:21Z",
+  "updatedAt": "2026-12-31T15:22:33Z.167Z",
   "appMode": "free",
   "priceLabel": "",
   "dialogTitle": "Flexyo Premium",
@@ -10,8 +10,8 @@
   "showTelegramButton": true,
   "maintenanceTitle": "Maintenance Chal Raha Hai",
   "maintenanceMessage": "Flexyo abhi update ho raha hai. Thoda wait karein — hum jald hi wapas aa rahe hain.",
-  "latestVersionCode": 9,
-  "latestVersionName": "1.6",
+  "latestVersionCode": 10,
+  "latestVersionName": "1.7",
   "apkUrl": "",
   "updateNotes": "",
   "forceUpdate": false,
