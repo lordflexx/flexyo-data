@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31T15:22:45Z.133Z",
-  "appMode": "maintenance",
-  "priceLabel": "",
+  "updatedAt": "2026-12-31T15:22:53Z.057Z",
+  "appMode": "paid",
+  "priceLabel": "₹99 Lifetime",
   "dialogTitle": "Flexyo Premium",
   "dialogMessage": "Is app ko unlock karne ke liye payment karna zaroori hai. Payment ke liye Telegram par personally contact karein.",
   "telegramUrl": "",
