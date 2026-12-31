@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070708">
+<title>Flexyo Admin Panel</title>
+<style>
+  :root {
+    --bg: #070708;
+    --card: #121216;
+    --card2: #191920;
+    --border: #262630;
+    --red: #ee1212;
+    --red-bright: #ff2a2a;
+    --red-soft: rgba(238, 18, 18, 0.13);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.13);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --text: #f4f4f6;
+    --muted: #9b9ba8;
+    --muted2: #6d6d7a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    font-size: 15px; line-height: 1.45; overscroll-behavior-y: none;
+  }
+  body { padding-bottom: 92px; }
+  .header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(7, 7, 8, 0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px 12px;
+  }
+  .header-row { display: flex; align-items: center; gap: 12px; max-width: 720px; margin: 0 auto; }
+  .logo-badge {
+    width: 42px; height: 42px; border-radius: 12px; background: #000;
+    border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px rgba(238,18,18,0.22); flex-shrink: 0; overflow: hidden;
+  }
+  .logo-badge svg { width: 30px; height: 30px; }
+  .title-wrap { flex: 1; min-width: 0; }
+  .title { font-size: 19px; font-weight: 800; letter-spacing: 0.3px; margin: 0; }
+  .title span { color: var(--red-bright); }
+  .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .conn-pill {
+    font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 99px;
+    background: var(--card2); border: 1px solid var(--border); color: var(--muted);
+    white-space: nowrap; cursor: pointer;
+  }
+  .conn-pill.ok { background: var(--green-soft); border-color: rgba(34,197,94,.35); color: #4ade80; }
+  .conn-pill.warn { background: var(--amber-soft); border-color: rgba(245,158,11,.35); color: #fbbf24; }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 0; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; animation: fadeIn .18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .card-title { font-size: 16px; font-weight: 700; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+  .card-desc { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+
+  .label { display: block; font-size: 12.5px; font-weight: 600; color: #cfcfd8; margin: 12px 0 6px; }
+  .label:first-child { margin-top: 0; }
+  input[type=text], input[type=password], input[type=number], input[type=url], textarea, select {
+    width: 100%; background: #0b0b0f; color: var(--text); border: 1px solid #2d2d38;
+    border-radius: 11px; padding: 11px 12px; font-size: 16px; font-family: inherit;
+    outline: none; transition: border-color .15s;
+  }
+  textarea { min-height: 80px; resize: vertical; font-size: 14.5px; }
+  input:focus, textarea:focus, select:focus { border-color: var(--red); }
+  input::placeholder, textarea::placeholder { color: #555562; }
+  .hint { font-size: 11.5px; color: var(--muted2); margin-top: 5px; line-height: 1.4; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .input-group { position: relative; }
+  .input-group input { padding-right: 44px; }
+  .eye-btn {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--muted); font-size: 16px; padding: 8px; cursor: pointer;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid var(--border); background: var(--card2); color: var(--text);
+    border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 700;
+    cursor: pointer; text-decoration: none; transition: transform .08s, background .15s, opacity .15s;
+    font-family: inherit; user-select: none;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-primary {
+    background: linear-gradient(135deg, #ff2222, #c90808); border-color: #ff3838;
+    color: #fff; box-shadow: 0 4px 22px rgba(238,18,18,0.32);
+  }
+  .btn-outline-red { background: var(--red-soft); border-color: rgba(238,18,18,0.45); color: #ff6b6b; }
+  .btn-green { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.45); color: #4ade80; }
+  .btn-sm { padding: 8px 12px; font-size: 12.5px; border-radius: 9px; }
+  .btn-block { width: 100%; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-row .btn { flex: 1; }
+
+  .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .mode-opt {
+    border: 2px solid var(--border); background: #0d0d11; border-radius: 14px;
+    padding: 13px 6px 11px; text-align: center; cursor: pointer; transition: all .15s; user-select: none;
+  }
+  .mode-opt .ico { font-size: 24px; display: block; margin-bottom: 5px; }
+  .mode-opt .mname { font-weight: 800; font-size: 13px; letter-spacing: 0.4px; }
+  .mode-opt .msub { font-size: 10.5px; color: var(--muted); margin-top: 4px; line-height: 1.25; }
+  .mode-opt.sel-free { border-color: var(--green); background: var(--green-soft); }
+  .mode-opt.sel-free .mname { color: #4ade80; }
+  .mode-opt.sel-paid { border-color: var(--amber); background: var(--amber-soft); }
+  .mode-opt.sel-paid .mname { color: #fbbf24; }
+  .mode-opt.sel-maint { border-color: var(--red); background: var(--red-soft); }
+  .mode-opt.sel-maint .mname { color: #ff6b6b; }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 99px; }
+  .pill.free { background: var(--green-soft); color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
+  .pill.paid { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245,158,11,.3); }
+  .pill.maintenance { background: var(--red-soft); color: #ff6b6b; border: 1px solid rgba(238,18,18,.35); }
+
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+  .switch-info { flex: 1; }
+  .switch-title { font-size: 14px; font-weight: 600; }
+  .switch-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; cursor: pointer; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #2b2b35; border-radius: 99px; transition: .2s; }
+  .slider:before { content: ""; position: absolute; height: 22px; width: 22px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  .switch input:checked + .slider { background: var(--red); }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+
+  .radio-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+  .radio-card {
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 10px;
+    cursor: pointer; background: #0c0c10; font-size: 12.5px;
+  }
+  .radio-card strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+  .radio-card span { color: var(--muted); font-size: 11.5px; }
+  .radio-card.checked { border-color: var(--red); background: var(--red-soft); }
+
+  .code-result {
+    margin-top: 14px; padding: 16px; border-radius: 14px; background: #0a0a0e;
+    border: 1.5px dashed rgba(238,18,18,.55); text-align: center; display: none;
+  }
+  .code-result.show { display: block; }
+  .code-str { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 21px; font-weight: 800; letter-spacing: 1px; color: #ff8080; word-break: break-all; }
+
+  .code-item {
+    display: flex; align-items: center; gap: 10px; padding: 11px 12px; background: #0c0c10;
+    border: 1px solid var(--border); border-radius: 11px; margin-top: 8px;
+  }
+  .code-item-info { flex: 1; min-width: 0; }
+  .code-item-buyer { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .code-item-code { font-family: monospace; font-size: 12.5px; color: #ff8080; margin-top: 2px; }
+  .code-item-date { font-size: 10.5px; color: var(--muted2); }
+
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+  .file-drop {
+    border: 2px dashed #343440; border-radius: 14px; padding: 20px 14px; text-align: center;
+    cursor: pointer; background: #0c0c10; transition: border-color .15s;
+  }
+  .file-drop:active { border-color: var(--red); }
+  .file-drop strong { display: block; font-size: 14px; margin-bottom: 4px; }
+  .file-drop span { font-size: 12px; color: var(--muted); }
+
+  .progress-wrap { margin-top: 12px; display: none; }
+  .progress-wrap.show { display: block; }
+  .progress-bar { height: 8px; border-radius: 99px; background: #20202a; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #ff2222, #ff6666); width: 0%; transition: width .25s; }
+  .progress-text { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .live-box {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: #0c0c10; border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px;
+    font-size: 13px; flex-wrap: wrap;
+  }
+  .mono-url {
+    font-family: monospace; font-size: 11.5px; word-break: break-all; background: #0a0a0e;
+    border: 1px solid var(--border); border-radius: 8px; padding: 9px; color: #9fd0ff; margin-top: 6px;
+  }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+    background: rgba(12, 12, 15, 0.96); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border); display: flex; justify-content: center;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav-inner { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; max-width: 700px; gap: 4px; }
+  .nav-btn {
+    background: none; border: none; color: var(--muted); padding: 7px 2px;
+    font-size: 11px; font-weight: 600; border-radius: 11px; cursor: pointer; font-family: inherit;
+  }
+  .nav-btn .ni { display: block; font-size: 20px; margin-bottom: 2px; }
+  .nav-btn.active { color: #ff4d4d; background: var(--red-soft); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(20px);
+    background: #1d1d26; color: #fff; border: 1px solid #343444; border-radius: 12px;
+    padding: 11px 18px; font-size: 13.5px; font-weight: 600; z-index: 100; opacity: 0;
+    pointer-events: none; transition: all .2s; max-width: 92vw; text-align: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err { border-color: rgba(238,18,18,.6); background: #2a1010; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 90;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-bg.show { display: flex; }
+  .phone-frame {
+    width: 100%; max-width: 340px; background: #000; border: 3px solid #2a2a35;
+    border-radius: 28px; padding: 24px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.8);
+  }
+  .dlg-card { background: #141419; border: 1px solid #2c2c36; border-radius: 20px; padding: 20px 18px; }
+  .dialog-preview-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; color: #fff; }
+  .dialog-preview-msg { font-size: 13.5px; color: #c7c7d2; line-height: 1.5; }
+  .dialog-price { margin: 12px 0; font-size: 15px; font-weight: 800; color: #ff4d4d; }
+  .dialog-fake-input { background: #0b0b0e; border: 1px solid #343440; border-radius: 10px; padding: 10px; font-size: 12.5px; color: #888; margin: 12px 0; }
+  .dialog-fake-btn { background: linear-gradient(135deg, #ff2222, #c90808); color: #fff; text-align: center; font-weight: 700; border-radius: 11px; padding: 11px; font-size: 13.5px; margin-top: 8px; }
+  .dialog-tg-btn { background: rgba(42, 171, 238, 0.15); border: 1px solid rgba(42, 171, 238, 0.4); color: #5bc0ff; text-align: center; font-weight: 700; border-radius: 11px; padding: 11px; font-size: 13.5px; margin-top: 10px; }
+
+  .steps-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #cfcfd8; line-height: 1.65; }
+  .steps-list li { margin-bottom: 4px; }
+  .tag { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #252530; color: #cfcfda; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div class="logo-badge">
+      <img src="data:image/png;base64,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" style="width:100%;height:100%;object-fit:cover" alt="Flexyo">
+    </div>
+    <div class="title-wrap">
+      <h1 class="title">Flexyo <span>Admin</span></h1>
+      <div class="subtitle">Remote Control • Codes • Updates</div>
+    </div>
+    <div id="connPill" class="conn-pill" onclick="switchTab('setup')">Not connected</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= TAB 1: CONTROL ================= -->
+  <div id="tab-control" class="tab-pane active">
+    <div class="card">
+      <div class="live-box">
+        <div id="liveSummary"><span style="color:var(--muted)">Live status load nahi hua</span></div>
+        <button class="btn btn-sm" id="btnRefreshLive" onclick="loadLiveStatus(true)">🔄 Refresh</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">App Access Mode</h2>
+      <p class="card-desc">Sirf mode badal kar neeche <b>Save &amp; Push Live</b> dabayein — users ke app mein turant apply hoga.</p>
+      <div class="mode-grid">
+        <div id="mode-free" class="mode-opt" onclick="selectMode('free')">
+          <span class="ico">🟢</span><div class="mname">FREE</div><div class="msub">Sabke liye<br>bilkul free</div>
+        </div>
+        <div id="mode-paid" class="mode-opt" onclick="selectMode('paid')">
+          <span class="ico">🟠</span><div class="mname">PAID</div><div class="msub">Activation<br>code chahiye</div>
+        </div>
+        <div id="mode-maintenance" class="mode-opt" onclick="selectMode('maintenance')">
+          <span class="ico">🔴</span><div class="mname">MAINT.</div><div class="msub">Maintenance<br>screen sabko</div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn" onclick="openPreview()">👁 Preview Screen</button>
+      </div>
+    </div>
+
+    <div class="card" id="paidSettingsCard">
+      <h2 class="card-title">Payment &amp; Telegram Dialog</h2>
+      <p class="card-desc">Ye details Paid mode ke dialog aur Maintenance screen par dikhengi.</p>
+      <label class="label">Dialog Title</label>
+      <input type="text" id="dialogTitle" placeholder="Flexyo Premium">
+      <label class="label">Dialog Message (Hinglish/Hindi likh sakte ho)</label>
+      <textarea id="dialogMessage" placeholder="Is app ko unlock karne ke liye payment karna padega..."></textarea>
+      <label class="label">Price Label (khali chhodne par nahi dikhega)</label>
+      <input type="text" id="priceLabel" placeholder="₹199 Lifetime Access">
+      <div class="row-2">
+        <div>
+          <label class="label">Telegram Link</label>
+          <input type="url" id="telegramUrl" placeholder="https://t.me/username" autocapitalize="off">
+        </div>
+        <div>
+          <label class="label">Telegram Button Text</label>
+          <input type="text" id="telegramLabel" placeholder="Telegram par contact karein">
+        </div>
+      </div>
+      <div class="switch-row">
+        <div class="switch-info">
+          <div class="switch-title">Telegram button dikhayein</div>
+          <div class="switch-sub">Users seedha aapko Telegram par message karenge</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="showTelegramButton" checked><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <div class="card" id="maintSettingsCard">
+      <h2 class="card-title">Maintenance Screen Text</h2>
+      <label class="label">Maintenance Title</label>
+      <input type="text" id="maintenanceTitle" placeholder="Maintenance Chal Raha Hai">
+      <label class="label">Maintenance Message</label>
+      <textarea id="maintenanceMessage" placeholder="Flexyo abhi update ho raha hai..."></textarea>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">🤖 Users ke liye AI Provider &amp; Key</h2>
+      <p class="card-desc">Choose karein ki users AI kaise use karenge.</p>
+      <div class="radio-cards">
+        <div id="aiMode-user" class="radio-card checked" onclick="selectAiKeyMode('user')">
+          <strong>👤 User ki apni key</strong>
+          <span>Buyer khud apni Gemini/OpenAI key daalega</span>
+        </div>
+        <div id="aiMode-owner" class="radio-card" onclick="selectAiKeyMode('owner')">
+          <strong>🔑 Aapki key (sabko)</strong>
+          <span>Aapki key sabke app mein auto-set hogi</span>
+        </div>
+      </div>
+      <div id="ownerKeyFields" style="display:none; margin-top:8px">
+        <div class="row-2">
+          <div>
+            <label class="label">Provider</label>
+            <select id="aiProvider" onchange="onAiProviderChange()">
+              <option value="gemini">Gemini</option>
+              <option value="openai">OpenAI</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">Model</label>
+            <input type="text" id="aiModel" value="gemini-3.5-flash-lite" autocapitalize="off">
+          </div>
+        </div>
+        <label class="label">API Key</label>
+        <div class="input-group">
+          <input type="password" id="aiKeyInput" placeholder="Gemini ya OpenAI key paste karein" autocapitalize="off" autocomplete="off">
+          <button type="button" class="eye-btn" onclick="togglePw('aiKeyInput')">👁</button>
+        </div>
+        <div class="hint">💡 Tip: Paid OpenAI key share karne par quota jaldi khatam ho sakta hai. Shared use ke liye <b>alag Gemini API key</b> banakar use karna safest hai. Key repo mein obfuscated form mein save hogi.</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block" id="btnPublishControl" onclick="publishControl()" style="padding:15px; font-size:15px">💾 Save &amp; Push Live</button>
+    <div class="hint" style="text-align:center; margin-top:8px">Changes GitHub par save hote hain. Users ke app open hote hi naya config fetch hoga (internet chahiye).</div>
+  </div>
+
+  <!-- ================= TAB 2: CODES ================= -->
+  <div id="tab-codes" class="tab-pane">
+    <div class="card" id="secretLockCard" style="display:none; border-color:rgba(245,158,11,.5)">
+      <h2 class="card-title">🔐 Master Secret Set Karein</h2>
+      <p class="card-desc">Is browser mein master secret save nahi hai. Public admin page par yeh sirf ek baar daalna hota hai (sirf aapke browser mein save hoga, kabhi GitHub par upload nahi hoga).</p>
+      <div class="input-group">
+        <input type="password" id="masterSecretInput" placeholder="64-character hex master secret">
+        <button type="button" class="eye-btn" onclick="togglePw('masterSecretInput')">👁</button>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-primary" onclick="unlockMasterSecret()">🔓 Unlock Codes Tab</button>
+      </div>
+      <div class="hint">Secret aapki <b>Flexyo-Admin-Secret.txt</b> file ya personal <b>Flexyo-Admin.html</b> file mein hai.</div>
+    </div>
+
+    <div id="codesContent">
+      <div class="card">
+        <h2 class="card-title">🔑 Generate Activation Code</h2>
+        <p class="card-desc">Paid user ko Telegram par payment milne par code bana kar bhejein.</p>
+        <div class="radio-cards">
+          <div id="ct-device" class="radio-card checked" onclick="selectCodeType('device')">
+            <strong>📱 Device-Locked</strong>
+            <span>Sirf usi 1 phone par chalega (Recommended)</span>
+          </div>
+          <div id="ct-universal" class="radio-card" onclick="selectCodeType('universal')">
+            <strong>🌐 Universal Code</strong>
+            <span>Kisi bhi phone par chalega (share ho sakta hai)</span>
+          </div>
+        </div>
+
+        <div id="deviceCodeFields" style="margin-top:12px">
+          <label class="label">Buyer ka Device ID (dialog mein dikhta hai, buyer aapko Telegram par bhejega)</label>
+          <input type="text" id="buyerDeviceId" placeholder="jaise: 8F3K2M9Q" autocapitalize="characters" style="font-family:monospace; letter-spacing:1px; text-transform:uppercase">
+          <div class="hint">Same Device ID daal kar dobara Generate karenge toh <b>wahi code</b> milega — koi tension nahi agar code khoyega.</div>
+        </div>
+
+        <label class="label">Buyer ka Naam / Note (sirf aapke liye)</label>
+        <input type="text" id="buyerNote" placeholder="jaise: Rahul bhai — ₹200 paid">
+
+        <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="generateCodeAction()">⚡ Generate Activation Code</button>
+
+        <div id="codeResult" class="code-result">
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px" id="codeResultType">ACTIVATION CODE</div>
+          <div class="code-str" id="generatedCodeText"></div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-sm btn-outline-red" onclick="copyGeneratedCode()">📋 Copy</button>
+            <button class="btn btn-sm btn-green" onclick="shareCodeTelegram()">✈️ Telegram Share</button>
+            <button class="btn btn-sm" onclick="shareCodeWhatsapp()">💬 WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <h2 class="card-title" style="margin:0">🕘 Recent Generated Codes</h2>
+          <button class="btn btn-sm" onclick="clearCodeHistory()">Clear</button>
+        </div>
+        <div id="codeHistoryList" style="margin-top:10px"><div class="hint">Abhi koi code generate nahi kiya.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: UPDATE ================= -->
+  <div id="tab-update" class="tab-pane">
+    <div class="card">
+      <h2 class="card-title">⬆️ Push App Update (OTA)</h2>
+      <p class="card-desc">Nayi <b>Flexyo.apk</b> select karke publish karein. Users ke app mein update dialog aayega, download screen par progress bar dikhega aur download hone par install hoga.</p>
+
+      <div class="live-box">
+        <div>Abhi Published: <b id="curVerLabel">—</b></div>
+        <button class="btn btn-sm" onclick="loadLiveStatus(true).then(syncVersionFields)">🔄 Refresh</button>
+      </div>
+
+      <div class="row-2" style="margin-top:10px">
+        <div>
+          <label class="label">Version Name</label>
+          <input type="text" id="newVersionName" placeholder="1.1">
+        </div>
+        <div>
+          <label class="label">Version Code (number)</label>
+          <input type="number" id="newVersionCode" placeholder="2" min="1">
+        </div>
+      </div>
+      <div class="hint">Version Code har update par <b>+1</b> badhna chahiye (jaise 1 → 2 → 3). App ise compare karke update dikhata hai.</div>
+
+      <label class="label">Update Notes (users ko kya naya hai)</label>
+      <textarea id="updateNotes" placeholder="• Naya chat feature&#10;• Bugs fix"></textarea>
+
+      <div class="switch-row">
+        <div class="switch-info">
+          <div class="switch-title">⚠️ Force Update</div>
+          <div class="switch-sub">ON karne par user bina update kiye app use nahi kar payega</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="forceUpdateSwitch"><span class="slider"></span></label>
+      </div>
+
+      <div class="divider"></div>
+
+      <label class="label">APK File Select Karein</label>
+      <div class="file-drop" onclick="document.getElementById('apkFileInput').click()">
+        <strong id="apkFileLabel">📦 Flexyo.apk choose karein</strong>
+        <span id="apkFileSub">Tap here to browse APK file</span>
+      </div>
+      <input type="file" id="apkFileInput" accept=".apk,application/vnd.android.package-archive" style="display:none" onchange="onApkFileSelected(this)">
+
+      <details style="margin-top:12px">
+        <summary style="font-size:12.5px; color:var(--muted); cursor:pointer">Ya direct APK link use karein (Advanced)</summary>
+        <label class="label">APK Download URL</label>
+        <input type="url" id="customApkUrl" placeholder="https://..." autocapitalize="off">
+        <div class="hint">Agar yahan link doge toh file upload skip hoga aur bas config update hoga.</div>
+      </details>
+
+      <div class="progress-wrap" id="updateProgressWrap">
+        <div class="progress-bar"><div class="progress-fill" id="updateProgressFill"></div></div>
+        <div class="progress-text" id="updateProgressText">Preparing...</div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="btnPublishUpdate" style="margin-top:16px; padding:15px" onclick="publishUpdate()">🚀 Upload &amp; Publish Update</button>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">🚫 Clear / Disable Update</h2>
+      <p class="card-desc">Agar aap chahte ho ki kisi user ko update popup na aaye, toh update info hata sakte ho (ya version code current par set kar do).</p>
+      <button class="btn btn-outline-red btn-block" onclick="clearUpdateInfo()">Clear Update Banner (disable update prompt)</button>
+    </div>
+  </div>
+
+  <!-- ================= TAB 4: SETUP ================= -->
+  <div id="tab-setup" class="tab-pane">
+    <div class="card">
+      <h2 class="card-title">⚙️ GitHub Connection</h2>
+      <p class="card-desc">Aapka admin panel GitHub par <b>config.json</b> save karta hai. App isi file ko internet se padhta hai.</p>
+
+      <label class="label">1. GitHub Personal Access Token</label>
+      <div class="input-group">
+        <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" autocapitalize="off" autocomplete="off">
+        <button type="button" class="eye-btn" onclick="togglePw('ghToken')">👁</button>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <a class="btn btn-sm btn-green" href="https://github.com/settings/tokens/new?scopes=repo&description=Flexyo%20Admin%20Panel" target="_blank" rel="noopener">🔑 Create Token Link ↗</a>
+        <button class="btn btn-sm" onclick="autoDetectUser()">🔍 Auto-detect Username</button>
+      </div>
+      <ol class="steps-list">
+        <li>Green <b>Create Token Link ↗</b> par tap karein (GitHub login maangega).</li>
+        <li>Page khule toh sabse neeche jaakar green <b>Generate token</b> dabayein (<code>repo</code> box pehle se ticked hai).</li>
+        <li><code>ghp_...</code> token copy karke yahan paste karein.</li>
+      </ol>
+
+      <div class="divider"></div>
+
+      <div class="row-2">
+        <div>
+          <label class="label">GitHub Username (Owner)</label>
+          <input type="text" id="ghOwner" placeholder="your-username" autocapitalize="off" autocorrect="off">
+        </div>
+        <div>
+          <label class="label">Repo Name</label>
+          <input type="text" id="ghRepo" placeholder="flexyo-data" autocapitalize="off" autocorrect="off">
+        </div>
+      </div>
+      <label class="label">Branch</label>
+      <input type="text" id="ghBranch" placeholder="main" autocapitalize="off">
+      <div class="hint">Repo <b>Public</b> hona chahiye taaki users ke app bina login ke config aur update download kar sakein.</div>
+
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn btn-green" id="btnConnect" onclick="saveSetupAndConnect()">💾 Save &amp; Connect</button>
+        <button class="btn" onclick="createRepoFlow(this)">➕ Create New Repo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">📡 App ke liye Config URL</h2>
+      <p class="card-desc">Ye URL app mein set hoga — admin panel aur app ka bridge.</p>
+      <div class="mono-url" id="configUrlPreview">—</div>
+      <button class="btn btn-sm" style="margin-top:10px" onclick="copyConfigUrl()">📋 Copy Config URL</button>
+      <div class="divider"></div>
+      <div class="hint">
+        <b>Online Admin Link chahiye?</b><br>
+        Aapke personal phone ki <b>Flexyo-Admin.html</b> file Chrome mein khulegi — codes aur settings sab chalenge. Agar online website (GitHub Pages) bhi chahiye toh admin banane wale (AntiGem) se bolna, wo bina-secret wala public page host kar dega.
+      </div>
+      <div class="divider"></div>
+      <button class="btn btn-outline-red btn-block" onclick="confirmForgetToken()">🗑 Forget Saved Token on this Browser</button>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">🔐 Security Info</h2>
+      <div class="hint" style="color:var(--muted)">
+        Master Secret sirf aapke browser ke localStorage aur app mein hota hai — GitHub par kabhi save nahi hota.<br><br>
+        GitHub Token bhi sirf isi browser ke localStorage mein save hota hai. Apna token kisi dusre ko mat bhejna (token se aapka repo control hota hai). Token <b>private</b> rakhein.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="nav-btn active" id="nav-control" onclick="switchTab('control')"><span class="ni">🎛️</span>Control</button>
+    <button class="nav-btn" id="nav-codes" onclick="switchTab('codes')"><span class="ni">🔑</span>Codes</button>
+    <button class="nav-btn" id="nav-update" onclick="switchTab('update')"><span class="ni">⬆️</span>Update</button>
+    <button class="nav-btn" id="nav-setup" onclick="switchTab('setup')"><span class="ni">⚙️</span>Setup</button>
+  </div>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<!-- PREVIEW MODAL -->
+<div id="previewModal" class="modal-bg" onclick="if(event.target===this)closePreview()">
+  <div class="phone-frame" id="previewFrameContent"></div>
+</div>
+
+<script>
+/* ==================== BUILD INJECTED VALUES ==================== */
+const BUILD_MASTER_SECRET_HEX = "";
+const BUILD_XOR_KEY_HEX = "5dcf4ea5345263d91a561cf887835485";
+
+/* ==================== CORE CRYPTO & ENCODING (pure JS, offline) ==================== */
+const FlexyoCore = (() => {
+  const B32_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no O/0, I/1 confusion
+
+  function utf8Bytes(str) {
+    return new TextEncoder().encode(str);
+  }
+
+  function hexToBytes(hex) {
+    hex = (hex || "").trim().replace(/\s+/g, "");
+    if (!hex || hex.length % 2 !== 0) throw new Error("Invalid hex length");
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+
+  function bytesToBase64(bytes) {
+    let bin = "";
+    const CHUNK = 0x8000;
+    for (let i = 0; i < bytes.length; i += CHUNK) {
+      const sub = bytes.subarray(i, Math.min(i + CHUNK, bytes.length));
+      bin += String.fromCharCode.apply(null, sub);
+    }
+    return btoa(bin);
+  }
+
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function b32Encode(bytes) {
+    let out = "", buf = 0, bits = 0;
+    for (let i = 0; i < bytes.length; i++) {
+      buf = (buf << 8) | bytes[i];
+      bits += 8;
+      while (bits >= 5) {
+        bits -= 5;
+        out += B32_ALPHA[(buf >>> bits) & 31];
+      }
+    }
+    if (bits > 0) out += B32_ALPHA[(buf << (5 - bits)) & 31];
+    return out;
+  }
+
+  // Pure JS SHA-256 (works on every browser even without Web Crypto / non-secure file viewers)
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function sha256Bytes(msg) {
+    const len = msg.length;
+    const bitHi = Math.floor(len / 0x20000000);
+    const bitLo = (len * 8) >>> 0;
+    const totalLen = Math.ceil((len + 9) / 64) * 64;
+    const buf = new Uint8Array(totalLen);
+    buf.set(msg);
+    buf[len] = 0x80;
+    buf[totalLen - 4] = (bitLo >>> 24) & 0xff;
+    buf[totalLen - 3] = (bitLo >>> 16) & 0xff;
+    buf[totalLen - 2] = (bitLo >>> 8) & 0xff;
+    buf[totalLen - 1] = bitLo & 0xff;
+    buf[totalLen - 8] = (bitHi >>> 24) & 0xff;
+    buf[totalLen - 7] = (bitHi >>> 16) & 0xff;
+    buf[totalLen - 6] = (bitHi >>> 8) & 0xff;
+    buf[totalLen - 5] = bitHi & 0xff;
+
+    let h0=0x6a09e667, h1=0xbb67ae85, h2=0x3c6ef372, h3=0xa54ff53a,
+        h4=0x510e527f, h5=0x9b05688c, h6=0x1f83d9ab, h7=0x5be0cd19;
+    const w = new Uint32Array(64);
+    for (let off = 0; off < totalLen; off += 64) {
+      for (let i = 0; i < 16; i++) {
+        const j = off + i * 4;
+        w[i] = ((buf[j] << 24) | (buf[j+1] << 16) | (buf[j+2] << 8) | buf[j+3]) >>> 0;
+      }
+      for (let i = 16; i < 64; i++) {
+        const x = w[i - 15], y = w[i - 2];
+        const s0 = rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3);
+        const s1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a=h0, b=h1, c=h2, d=h3, e=h4, f=h5, g=h6, h=h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ ((~e) & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    const out = new Uint8Array(32);
+    [h0,h1,h2,h3,h4,h5,h6,h7].forEach((v, idx) => {
+      out[idx*4] = (v >>> 24) & 0xff; out[idx*4+1] = (v >>> 16) & 0xff;
+      out[idx*4+2] = (v >>> 8) & 0xff; out[idx*4+3] = v & 0xff;
+    });
+    return out;
+  }
+
+  function hmacSha256(keyBytes, msgBytes) {
+    let k = keyBytes;
+    if (k.length > 64) k = sha256Bytes(k);
+    const kPad = new Uint8Array(64);
+    kPad.set(k);
+    const ipad = new Uint8Array(64 + msgBytes.length);
+    const opad = new Uint8Array(64 + 32);
+    for (let i = 0; i < 64; i++) { ipad[i] = kPad[i] ^ 0x36; opad[i] = kPad[i] ^ 0x5c; }
+    ipad.set(msgBytes, 64);
+    const inner = sha256Bytes(ipad);
+    opad.set(inner, 64);
+    return sha256Bytes(opad);
+  }
+
+  function normalizeDeviceId(id) {
+    return (id || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+
+  function normalizeCode(code) {
+    return (code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+
+  // Device-locked code: HMAC("flexyo-dev-v1|" + normalizedDeviceId) -> first 5 bytes -> 8 base32 chars
+  function computeDeviceCode(secretHex, deviceId) {
+    const norm = normalizeDeviceId(deviceId);
+    if (norm.length < 4) throw new Error("Device ID kam se kam 4 characters ka hona chahiye.");
+    const msg = utf8Bytes("flexyo-dev-v1|" + norm);
+    const mac = hmacSha256(hexToBytes(secretHex), msg);
+    const part = b32Encode(mac.slice(0, 5));
+    return "FX-" + part.slice(0, 4) + "-" + part.slice(4, 8);
+  }
+
+  // Universal code: 5 random bytes salt -> 8 chars, mac 5 bytes -> 8 chars: FXU-XXXXXXXX-XXXXXXXX
+  function generateUniversalCode(secretHex) {
+    const rnd = new Uint8Array(5);
+    const gc = (typeof globalThis !== "undefined" && globalThis.crypto) ? globalThis.crypto : null;
+    if (gc && gc.getRandomValues) gc.getRandomValues(rnd);
+    else for (let i = 0; i < 5; i++) rnd[i] = Math.floor(Math.random() * 256);
+    const salt = b32Encode(rnd);
+    const mac = hmacSha256(hexToBytes(secretHex), utf8Bytes("flexyo-uni-v1|" + salt));
+    const macStr = b32Encode(mac.slice(0, 5));
+    return "FXU-" + salt + "-" + macStr;
+  }
+
+  function xorObfuscate(plainText, xorKeyHex) {
+    if (!plainText) return "";
+    const key = hexToBytes(xorKeyHex);
+    const data = utf8Bytes(plainText);
+    const out = new Uint8Array(data.length);
+    for (let i = 0; i < data.length; i++) out[i] = data[i] ^ key[i % key.length];
+    return bytesToBase64(out);
+  }
+
+  function xorDeobfuscate(b64, xorKeyHex) {
+    if (!b64) return "";
+    const key = hexToBytes(xorKeyHex);
+    const data = base64ToBytes(b64);
+    const out = new Uint8Array(data.length);
+    for (let i = 0; i < data.length; i++) out[i] = data[i] ^ key[i % key.length];
+    return new TextDecoder().decode(out);
+  }
+
+  return {
+    hexToBytes, bytesToBase64, base64ToBytes, b32Encode, sha256Bytes, hmacSha256,
+    normalizeDeviceId, normalizeCode, computeDeviceCode, generateUniversalCode,
+    xorObfuscate, xorDeobfuscate
+  };
+})();
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = FlexyoCore;
+}
+</script>
+<script>
+/* ==================== ADMIN APP STATE ==================== */
+const LS = {
+  token: "flexyo_gh_token", owner: "flexyo_gh_owner", repo: "flexyo_gh_repo",
+  branch: "flexyo_gh_branch", secret: "flexyo_master_secret", history: "flexyo_code_history",
+  aiCache: "flexyo_ai_meta_cache"
+};
+
+let currentMode = "free";
+let currentAiKeyMode = "user";
+let currentCodeType = "device";
+let lastGeneratedCode = "";
+let liveConfig = null;
+let selectedApkFile = null;
+let cachedPlainAiKey = "";
+
+function $(id) { return document.getElementById(id); }
+
+function toast(msg, isErr = false) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { t.className = "toast"; }, isErr ? 4200 : 2600);
+}
+
+function escHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function togglePw(id) {
+  const el = $(id);
+  el.type = el.type === "password" ? "text" : "password";
+}
+
+function switchTab(name) {
+  ["control", "codes", "update", "setup"].forEach(k => {
+    $("tab-" + k).classList.toggle("active", k === name);
+    $("nav-" + k).classList.toggle("active", k === name);
+  });
+  if (name === "codes") refreshSecretUi();
+  if (name === "control" || name === "update") loadLiveStatus(false);
+  if (name === "setup") updateConfigUrlPreview();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ==================== DEFAULTS & FORMS ==================== */
+function defaultConfig() {
+  return {
+    schemaVersion: 1,
+    updatedAt: new Date().toISOString(),
+    appMode: "free",
+    priceLabel: "",
+    dialogTitle: "Flexyo Premium",
+    dialogMessage: "Is app ko unlock karne ke liye payment karna zaroori hai. Payment ke liye Telegram par personally contact karein.",
+    telegramUrl: "",
+    telegramLabel: "Telegram par contact karein",
+    showTelegramButton: true,
+    maintenanceTitle: "Maintenance Chal Raha Hai",
+    maintenanceMessage: "Flexyo abhi update ho raha hai. Thoda wait karein — hum jald hi wapas aa rahe hain.",
+    latestVersionCode: 1,
+    latestVersionName: "1.0",
+    apkUrl: "",
+    updateNotes: "",
+    forceUpdate: false,
+    aiKeyMode: "user",
+    aiProvider: "gemini",
+    aiModel: "gemini-3.5-flash-lite",
+    aiKeyEnc: ""
+  };
+}
+
+function selectMode(m) {
+  currentMode = m;
+  ["free", "paid", "maintenance"].forEach(x => {
+    $("mode-" + x).className = "mode-opt" + (x === m ? (" sel-" + (x === "maintenance" ? "maint" : x)) : "");
+  });
+  updateConditionalCards();
+}
+
+function selectAiKeyMode(m) {
+  currentAiKeyMode = m;
+  $("aiMode-user").className = "radio-card" + (m === "user" ? " checked" : "");
+  $("aiMode-owner").className = "radio-card" + (m === "owner" ? " checked" : "");
+  $("ownerKeyFields").style.display = m === "owner" ? "block" : "none";
+  updateConditionalCards();
+}
+
+function updateConditionalCards() {
+  // Keep cards visible so user can edit telegram link anytime, just subtle highlight of active one
+  $("paidSettingsCard").style.opacity = currentMode === "paid" ? "1" : "0.85";
+  $("maintSettingsCard").style.opacity = currentMode === "maintenance" ? "1" : "0.85";
+}
+
+function onAiProviderChange() {
+  const p = $("aiProvider").value;
+  if (p === "openai") $("aiModel").value = "gpt-4o-mini";
+  else $("aiModel").value = "gemini-3.5-flash-lite";
+}
+
+function fillFormFromConfig(cfg) {
+  if (!cfg) return;
+  selectMode(cfg.appMode || "free");
+  $("dialogTitle").value = cfg.dialogTitle || "";
+  $("dialogMessage").value = cfg.dialogMessage || "";
+  $("priceLabel").value = cfg.priceLabel || "";
+  $("telegramUrl").value = cfg.telegramUrl || "";
+  $("telegramLabel").value = cfg.telegramLabel || "Telegram par contact karein";
+  $("showTelegramButton").checked = cfg.showTelegramButton !== false;
+  $("maintenanceTitle").value = cfg.maintenanceTitle || "";
+  $("maintenanceMessage").value = cfg.maintenanceMessage || "";
+  selectAiKeyMode(cfg.aiKeyMode || "user");
+  $("aiProvider").value = cfg.aiProvider || "gemini";
+  $("aiModel").value = cfg.aiModel || (cfg.aiProvider === "openai" ? "gpt-4o-mini" : "gemini-3.5-flash-lite");
+  $("forceUpdateSwitch").checked = !!cfg.forceUpdate;
+  if (cfg.aiKeyEnc) {
+    try {
+      cachedPlainAiKey = FlexyoCore.xorDeobfuscate(cfg.aiKeyEnc, BUILD_XOR_KEY_HEX);
+      $("aiKeyInput").value = cachedPlainAiKey;
+    } catch (e) { /* ignore decode issues */ }
+  }
+  $("curVerLabel").textContent = (cfg.latestVersionName || "1.0") + " (code " + (cfg.latestVersionCode || 1) + ")";
+}
+
+function collectFormConfig(base) {
+  const cfg = Object.assign({}, base || defaultConfig());
+  cfg.schemaVersion = 1;
+  cfg.updatedAt = new Date().toISOString();
+  cfg.appMode = currentMode;
+  cfg.dialogTitle = $("dialogTitle").value.trim() || "Flexyo Premium";
+  cfg.dialogMessage = $("dialogMessage").value.trim();
+  cfg.priceLabel = $("priceLabel").value.trim();
+  cfg.telegramUrl = $("telegramUrl").value.trim();
+  cfg.telegramLabel = $("telegramLabel").value.trim() || "Telegram par contact karein";
+  cfg.showTelegramButton = $("showTelegramButton").checked;
+  cfg.maintenanceTitle = $("maintenanceTitle").value.trim() || "Maintenance Chal Raha Hai";
+  cfg.maintenanceMessage = $("maintenanceMessage").value.trim();
+  cfg.aiKeyMode = currentAiKeyMode;
+  cfg.aiProvider = $("aiProvider").value;
+  cfg.aiModel = $("aiModel").value.trim() || (cfg.aiProvider === "openai" ? "gpt-4o-mini" : "gemini-3.5-flash-lite");
+  const kInput = $("aiKeyInput").value.trim();
+  if (kInput) cfg.aiKeyEnc = FlexyoCore.xorObfuscate(kInput, BUILD_XOR_KEY_HEX);
+  // keep latestVersion*, apkUrl, updateNotes, forceUpdate from base unless set in update tab
+  cfg.forceUpdate = $("forceUpdateSwitch").checked;
+  return cfg;
+}
+
+function fillFormWithDefaultsIfEmpty() {
+  const d = defaultConfig();
+  fillFormFromConfig(d);
+}
+
+/* ==================== GITHUB API ==================== */
+function getGhSettings() {
+  return {
+    token: ($("ghToken").value || localStorage.getItem(LS.token) || "").trim(),
+    owner: ($("ghOwner").value || localStorage.getItem(LS.owner) || "").trim(),
+    repo: ($("ghRepo").value || localStorage.getItem(LS.repo) || "").trim(),
+    branch: ($("ghBranch").value || localStorage.getItem(LS.branch) || "main").trim() || "main"
+  };
+}
+
+async function ghApi(path, opts = {}) {
+  const { token } = getGhSettings();
+  const headers = {
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+  if (token) headers["Authorization"] = "Bearer " + token;
+  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+
+  const res = await fetch("https://api.github.com" + path, {
+    method: opts.method || "GET",
+    headers: headers,
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    cache: "no-store"
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = { raw: text }; }
+  if (!res.ok) {
+    let msg = (data && data.message) ? data.message : ("HTTP " + res.status);
+    if (res.status === 401) msg = "Token galat hai ya expire ho gaya (401). Setup mein naya token daalein.";
+    else if (res.status === 403) msg = "Permission / rate-limit error: " + msg;
+    else if (res.status === 404) msg = "Repo ya file nahi mili (404). Owner/Repo naam check karein — naya repo hai toh 'Create New Repo' dabayein.";
+    throw new Error(msg);
+  }
+  return data;
+}
+
+async function fetchRemoteConfigRaw() {
+  const { owner, repo, branch } = getGhSettings();
+  const url = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/config.json?t=` + Date.now();
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("config.json abhi repo mein nahi hai (HTTP " + res.status + ")");
+  return await res.json();
+}
+
+async function commitFilesToRepo(files, message) {
+  // files: { "path": { text: "..." } OR { base64: "..." } }
+  const { owner, repo, branch } = getGhSettings();
+  if (!owner || !repo) throw new Error("Setup tab mein GitHub Owner aur Repo naam daalein.");
+  if (!getGhSettings().token) throw new Error("Setup tab mein GitHub Token daalein.");
+
+  // 1. repo info (also sync default branch if branch doesn't exist)
+  const repoInfo = await ghApi(`/repos/${owner}/${repo}`);
+  let br = branch;
+  try {
+    await ghApi(`/repos/${owner}/${repo}/branches/${encodeURIComponent(br)}`);
+  } catch (e) {
+    br = repoInfo.default_branch || "main";
+    $("ghBranch").value = br;
+    localStorage.setItem(LS.branch, br);
+  }
+
+  // 2. base ref + commit + tree
+  const refData = await ghApi(`/repos/${owner}/${repo}/git/ref/heads/${br}`);
+  const baseCommitSha = refData.object.sha;
+  const baseCommit = await ghApi(`/repos/${owner}/${repo}/git/commits/${baseCommitSha}`);
+  const baseTreeSha = baseCommit.tree.sha;
+
+  // 3. blobs for binary files
+  const paths = Object.keys(files);
+  const treeEntries = [];
+  for (const p of paths) {
+    const item = files[p];
+    if (item.base64 !== undefined) {
+      const b = await ghApi(`/repos/${owner}/${repo}/git/blobs`, {
+        method: "POST",
+        body: { content: item.base64, encoding: "base64" }
+      });
+      treeEntries.push({ path: p, mode: "100644", type: "blob", sha: b.sha });
+    } else {
+      treeEntries.push({ path: p, mode: "100644", type: "blob", content: item.text });
+    }
+  }
+
+  // 4. tree -> commit -> update ref (atomic)
+  const treeRes = await ghApi(`/repos/${owner}/${repo}/git/trees`, {
+    method: "POST",
+    body: { base_tree: baseTreeSha, tree: treeEntries }
+  });
+  const commitRes = await ghApi(`/repos/${owner}/${repo}/git/commits`, {
+    method: "POST",
+    body: { message: message || "Update Flexyo config", tree: treeRes.sha, parents: [baseCommitSha] }
+  });
+  await ghApi(`/repos/${owner}/${repo}/git/refs/heads/${br}`, {
+    method: "PATCH",
+    body: { sha: commitRes.sha, force: false }
+  });
+  return commitRes.sha;
+}
+
+/* ==================== CONTROL TAB ACTIONS ==================== */
+async function publishControl() {
+  const btn = $("btnPublishControl");
+  btn.disabled = true;
+  const orig = btn.textContent;
+  btn.textContent = "⏳ Publishing...";
+  try {
+    const base = liveConfig || (await fetchRemoteConfigRaw().catch(() => null)) || defaultConfig();
+    const cfg = collectFormConfig(base);
+    if (cfg.aiKeyMode === "owner" && !cfg.aiKeyEnc) {
+      throw new Error("'Aapki key (sabko)' choose kiya hai — API Key paste karna zaroori hai.");
+    }
+    await commitFilesToRepo({ "config.json": { text: JSON.stringify(cfg, null, 2) } }, `Admin: mode=${cfg.appMode}`);
+    liveConfig = cfg;
+    btn.textContent = "✅ Live Ho Gaya!";
+    toast("✅ Settings live push ho gayi!");
+    renderLiveSummary(cfg);
+    setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 1600);
+  } catch (e) {
+    toast(e.message || String(e), true);
+    btn.textContent = orig;
+    btn.disabled = false;
+  }
+}
+
+async function loadLiveStatus(manual) {
+  const { owner, repo } = getGhSettings();
+  if (!owner || !repo) {
+    $("liveSummary").innerHTML = `<span style="color:var(--muted)">Setup tab mein GitHub details daalein</span>`;
+    return;
+  }
+  try {
+    const cfg = await fetchRemoteConfigRaw();
+    liveConfig = cfg;
+    renderLiveSummary(cfg);
+    if (!window.__formHydrated) {
+      fillFormFromConfig(cfg);
+      window.__formHydrated = true;
+    }
+    if (manual) toast("✅ Live config refresh ho gaya");
+  } catch (e) {
+    if (liveConfig) { renderLiveSummary(liveConfig, true); return; }
+    $("liveSummary").innerHTML = `<span style="color:var(--amber)">Offline / config.json nahi mila</span>`;
+    if (manual) toast(e.message, true);
+  }
+}
+
+function renderLiveSummary(cfg, stale = false) {
+  const m = cfg.appMode || "free";
+  const label = m === "free" ? "FREE" : (m === "paid" ? "PAID" : "MAINTENANCE");
+  const cls = m === "free" ? "free" : (m === "paid" ? "paid" : "maintenance");
+  const time = cfg.updatedAt ? new Date(cfg.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+  $("liveSummary").innerHTML = `
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+      <span class="pill ${cls}">${label}</span>
+      <span style="font-size:12.5px">v${escHtml(cfg.latestVersionName || "1.0")} (${cfg.latestVersionCode || 1})</span>
+      <span class="tag">${cfg.aiKeyMode === "owner" ? "Owner Key" : "User Key"}</span>
+    </div>
+    <div style="font-size:11px; color:var(--muted2); width:100%">${stale ? "Cached data" : "Updated"}: ${time || "—"}</div>
+  `;
+  $("curVerLabel").textContent = `${cfg.latestVersionName || "1.0"} (code ${cfg.latestVersionCode || 1})`;
+}
+
+function syncVersionFields() {
+  if (!liveConfig) return;
+  const curCode = parseInt(liveConfig.latestVersionCode || 1, 10) || 1;
+  $("newVersionCode").value = curCode + 1;
+  const curName = (liveConfig.latestVersionName || "1.0").split("-")[0];
+  const parts = curName.split(".").map(x => parseInt(x, 10) || 0);
+  while (parts.length < 2) parts.push(0);
+  parts[1] = (parts[1] || 0) + 1;
+  $("newVersionName").value = parts.join(".");
+}
+
+/* ==================== PREVIEW MODAL ==================== */
+function openPreview() {
+  const cfg = collectFormConfig(liveConfig || defaultConfig());
+  const tg = cfg.showTelegramButton && cfg.telegramUrl
+    ? `<div class="dialog-tg-btn">✈️ ${escHtml(cfg.telegramLabel || "Telegram par contact karein")}</div>` : "";
+  let inner = "";
+  if (cfg.appMode === "maintenance") {
+    inner = `
+      <div style="text-align:center; font-size:44px; margin-bottom:12px">🛠️</div>
+      <div class="dlg-card" style="text-align:center">
+        <div class="dialog-preview-title">${escHtml(cfg.maintenanceTitle)}</div>
+        <div class="dialog-preview-msg">${escHtml(cfg.maintenanceMessage)}</div>
+        ${tg}
+      </div>
+      <div style="text-align:center; margin-top:16px"><button class="btn btn-sm btn-outline-red" onclick="closePreview()">Close Preview</button></div>
+    `;
+  } else if (cfg.appMode === "paid") {
+    inner = `
+      <div class="dlg-card">
+        <div class="dialog-preview-title">${escHtml(cfg.dialogTitle)}</div>
+        <div class="dialog-preview-msg">${escHtml(cfg.dialogMessage)}</div>
+        ${cfg.priceLabel ? `<div class="dialog-price">${escHtml(cfg.priceLabel)}</div>` : ""}
+        <div style="font-size:11.5px; color:#888; margin-top:8px">Device ID: <b style="color:#ccc">8F3K2M9Q</b> 📋</div>
+        <div class="dialog-fake-input">Enter Activation Code</div>
+        <div class="dialog-fake-btn">Unlock Flexyo</div>
+        ${tg}
+      </div>
+      <div style="text-align:center; margin-top:16px"><button class="btn btn-sm btn-outline-red" onclick="closePreview()">Close Preview</button></div>
+    `;
+  } else {
+    inner = `
+      <div class="dlg-card" style="text-align:center">
+        <div style="font-size:42px; margin-bottom:10px">🟢</div>
+        <div class="dialog-preview-title">App FREE hai!</div>
+        <div class="dialog-preview-msg">FREE mode mein koi payment dialog nahi aayega. User seedha app khulega aur Flexyo Assistant kaam karega.</div>
+      </div>
+      <div style="text-align:center; margin-top:16px"><button class="btn btn-sm btn-outline-red" onclick="closePreview()">Close Preview</button></div>
+    `;
+  }
+  $("previewFrameContent").innerHTML = inner;
+  $("previewModal").classList.add("show");
+}
+function closePreview() { $("previewModal").classList.remove("show"); }
+
+/* ==================== CODES TAB ==================== */
+function getEffectiveSecretHex() {
+  if (BUILD_MASTER_SECRET_HEX) return BUILD_MASTER_SECRET_HEX;
+  return (localStorage.getItem(LS.secret) || "").trim();
+}
+
+function refreshSecretUi() {
+  const sec = getEffectiveSecretHex();
+  const ok = /^[0-9a-fA-F]{32,}$/.test(sec);
+  $("secretLockCard").style.display = ok ? "none" : "block";
+  $("codesContent").style.display = ok ? "block" : "none";
+  renderCodeHistory();
+}
+
+function unlockMasterSecret() {
+  const val = $("masterSecretInput").value.trim();
+  if (!/^[0-9a-fA-F]{32,128}$/.test(val) || val.length % 2 !== 0) {
+    toast("Master secret 64-character hex hona chahiye (Flexyo-Admin-Secret.txt mein hai)", true);
+    return;
+  }
+  localStorage.setItem(LS.secret, val);
+  $("masterSecretInput").value = "";
+  refreshSecretUi();
+  toast("🔓 Master Secret saved in this browser");
+}
+
+function selectCodeType(t) {
+  currentCodeType = t;
+  $("ct-device").className = "radio-card" + (t === "device" ? " checked" : "");
+  $("ct-universal").className = "radio-card" + (t === "universal" ? " checked" : "");
+  $("deviceCodeFields").style.display = t === "device" ? "block" : "none";
+}
+
+function generateCodeAction() {
+  try {
+    const sec = getEffectiveSecretHex();
+    let code, typeLabel, detail = "";
+    const buyer = $("buyerNote").value.trim();
+    if (currentCodeType === "device") {
+      const dev = $("buyerDeviceId").value.trim();
+      code = FlexyoCore.computeDeviceCode(sec, dev);
+      typeLabel = "DEVICE-LOCKED (" + FlexyoCore.normalizeDeviceId(dev) + ")";
+      detail = FlexyoCore.normalizeDeviceId(dev);
+    } else {
+      code = FlexyoCore.generateUniversalCode(sec);
+      typeLabel = "UNIVERSAL CODE (any phone)";
+    }
+    lastGeneratedCode = code;
+    $("generatedCodeText").textContent = code;
+    $("codeResultType").textContent = typeLabel;
+    $("codeResult").classList.add("show");
+
+    const hist = getHistory();
+    hist.unshift({ code, buyer: buyer || (detail ? "Device " + detail : "Universal"), type: currentCodeType, ts: Date.now() });
+    localStorage.setItem(LS.history, JSON.stringify(hist.slice(0, 100)));
+    renderCodeHistory();
+    if (navigator.vibrate) navigator.vibrate(30);
+  } catch (e) {
+    toast(e.message || String(e), true);
+  }
+}
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem(LS.history) || "[]"); } catch (e) { return []; }
+}
+
+function renderCodeHistory() {
+  const hist = getHistory();
+  if (!hist.length) {
+    $("codeHistoryList").innerHTML = `<div class="hint">Abhi koi code generate nahi kiya.</div>`;
+    return;
+  }
+  $("codeHistoryList").innerHTML = hist.map((h, i) => `
+    <div class="code-item">
+      <div class="code-item-info">
+        <div class="code-item-buyer">${escHtml(h.buyer || "—")} ${h.type === "device" ? '<span class="tag">Device</span>' : '<span class="tag">Universal</span>'}</div>
+        <div class="code-item-code">${escHtml(h.code)}</div>
+        <div class="code-item-date">${new Date(h.ts).toLocaleString()}</div>
+      </div>
+      <button class="btn btn-sm" onclick="copyText('${escHtml(h.code)}')">Copy</button>
+      <button class="btn btn-sm btn-outline-red" onclick="deleteHistoryItem(${i})">✕</button>
+    </div>
+  `).join("");
+}
+
+function deleteHistoryItem(idx) {
+  const hist = getHistory();
+  hist.splice(idx, 1);
+  localStorage.setItem(LS.history, JSON.stringify(hist));
+  renderCodeHistory();
+}
+
+function clearCodeHistory() {
+  if (!confirm("Saari recent code history is browser se clear karein? (Codes phir bhi app mein valid rahenge)")) return;
+  localStorage.removeItem(LS.history);
+  renderCodeHistory();
+}
+
+function copyText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => toast("📋 Copied: " + txt)).catch(() => fallbackCopy(txt));
+  } else fallbackCopy(txt);
+}
+function fallbackCopy(txt) {
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("📋 Copied"); } catch (e) { toast("Copy failed — manually select karein", true); }
+  document.body.removeChild(ta);
+}
+function copyGeneratedCode() { if (lastGeneratedCode) copyText(lastGeneratedCode); }
+
+function codeShareMessage(code) {
+  return `Flexyo App — Aapka Activation Code:\n\n${code}\n\nApp open karke ye Activation Code daal dein. Telegram support: ${$("telegramUrl").value.trim() || ""}`;
+}
+function shareCodeTelegram() {
+  if (!lastGeneratedCode) return;
+  window.open("https://t.me/share/url?url=&text=" + encodeURIComponent(codeShareMessage(lastGeneratedCode)), "_blank");
+}
+function shareCodeWhatsapp() {
+  if (!lastGeneratedCode) return;
+  window.open("https://wa.me/?text=" + encodeURIComponent(codeShareMessage(lastGeneratedCode)), "_blank");
+}
+
+/* ==================== UPDATE TAB ==================== */
+function onApkFileSelected(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  if (!f.name.toLowerCase().endsWith(".apk")) {
+    toast("Sirf .apk file select karein", true);
+    input.value = ""; selectedApkFile = null; return;
+  }
+  selectedApkFile = f;
+  $("apkFileLabel").textContent = "✅ " + f.name;
+  $("apkFileSub").textContent = (f.size / (1024 * 1024)).toFixed(2) + " MB — ready to upload";
+  $("customApkUrl").value = "";
+  syncVersionFields();
+}
+
+function setUpdateProgress(pct, text) {
+  $("updateProgressWrap").classList.add("show");
+  $("updateProgressFill").style.width = Math.max(0, Math.min(100, pct)) + "%";
+  $("updateProgressText").textContent = text;
+}
+
+async function fileToBase64(file) {
+  const buf = await file.arrayBuffer();
+  return FlexyoCore.bytesToBase64(new Uint8Array(buf));
+}
+
+async function publishUpdate() {
+  const btn = $("btnPublishUpdate");
+  btn.disabled = true;
+  try {
+    const base = liveConfig || (await fetchRemoteConfigRaw().catch(() => null)) || defaultConfig();
+    let vCode = parseInt($("newVersionCode").value, 10);
+    const vName = $("newVersionName").value.trim() || ("1." + vCode);
+    const customUrl = $("customApkUrl").value.trim();
+
+    if (!vCode || vCode < 1) throw new Error("Version Code sahi number daalein (jaise 2).");
+    if (!customUrl && !selectedApkFile) throw new Error("APK file select karein (ya Advanced mein direct APK URL daalein).");
+    const curCode = parseInt(base.latestVersionCode || 0, 10) || 0;
+    if (vCode <= curCode && liveConfig) {
+      if (!confirm(`Version Code ${vCode} current version (${curCode}) se bada nahi hai. Users ko update popup nahi dikhega. Phir bhi publish karein?`)) {
+        btn.disabled = false; return;
+      }
+    }
+
+    let apkUrl = customUrl;
+    if (selectedApkFile && !customUrl) {
+      setUpdateProgress(10, "APK encode ho rahi hai (" + (selectedApkFile.size / 1048576).toFixed(1) + " MB)...");
+      await new Promise(r => setTimeout(r, 60));
+      const b64 = await fileToBase64(selectedApkFile);
+      setUpdateProgress(45, "GitHub par APK upload ho rahi hai...");
+      const apkPath = `apks/Flexyo-v${vCode}.apk`;
+      const sha1 = await commitFilesToRepo({ [apkPath]: { base64: b64 } }, `Release v${vName} (code ${vCode}) APK`);
+      const { owner, repo, branch } = getGhSettings();
+      // Immutable commit-SHA URL -> zero CDN stale cache ever
+      apkUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${sha1}/${apkPath}`;
+    }
+
+    setUpdateProgress(85, "Config update ho raha hai (live push)...");
+    const cfg = collectFormConfig(base);
+    cfg.latestVersionCode = vCode;
+    cfg.latestVersionName = vName;
+    cfg.apkUrl = apkUrl;
+    cfg.updateNotes = $("updateNotes").value.trim();
+    cfg.forceUpdate = $("forceUpdateSwitch").checked;
+
+    await commitFilesToRepo({ "config.json": { text: JSON.stringify(cfg, null, 2) } }, `Admin: publish update v${vName} (code ${vCode})`);
+    setUpdateProgress(100, "✅ Update live ho gaya! Users ke app mein update dikhne lagega.");
+    liveConfig = cfg;
+    renderLiveSummary(cfg);
+    toast("🚀 Update published successfully!");
+    $("apkFileInput").value = "";
+    selectedApkFile = null;
+    $("apkFileLabel").textContent = "📦 Flexyo.apk choose karein";
+    $("apkFileSub").textContent = "Tap here to browse APK file";
+  } catch (e) {
+    setUpdateProgress(0, "❌ Error: " + (e.message || e));
+    toast(e.message || String(e), true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function clearUpdateInfo() {
+  if (!confirm("Update popup users ke liye disable karein (apkUrl khaali karke latestVersionCode 0 set hoga)?")) return;
+  try {
+    const base = liveConfig || (await fetchRemoteConfigRaw().catch(() => null)) || defaultConfig();
+    const cfg = collectFormConfig(base);
+    cfg.apkUrl = "";
+    cfg.latestVersionCode = 0;
+    cfg.latestVersionName = "";
+    cfg.updateNotes = "";
+    cfg.forceUpdate = false;
+    $("forceUpdateSwitch").checked = false;
+    await commitFilesToRepo({ "config.json": { text: JSON.stringify(cfg, null, 2) } }, "Admin: clear update prompt");
+    liveConfig = cfg;
+    renderLiveSummary(cfg);
+    toast("✅ Update prompt disabled ho gaya");
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ==================== SETUP TAB ==================== */
+function updateConfigUrlPreview() {
+  const { owner, repo, branch } = getGhSettings();
+  const url = owner && repo ? `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/config.json` : "Owner aur Repo bharein...";
+  $("configUrlPreview").textContent = url;
+}
+function copyConfigUrl() { copyText($("configUrlPreview").textContent); }
+
+async function saveSetupAndConnect() {
+  persistGhInputs();
+  const btn = $("btnConnect");
+  btn.disabled = true;
+  try {
+    const { owner, repo, branch } = getGhSettings();
+    if (!owner || !repo) throw new Error("Owner aur Repo naam zaroor daalein.");
+    const repoInfo = await ghApi(`/repos/${owner}/${repo}`);
+    if (repoInfo.default_branch && repoInfo.default_branch !== branch) {
+      $("ghBranch").value = repoInfo.default_branch;
+      localStorage.setItem(LS.branch, repoInfo.default_branch);
+    }
+    toast("✅ Repo connected: " + owner + "/" + repo);
+    await loadLiveStatus(false);
+    updateConfigUrlPreview();
+    // Switch to Control after successful connect if config exists, otherwise prompt publish
+    switchTab("control");
+  } catch (e) {
+    if ((e.message || "").includes("404")) {
+      toast("Repo nahi mila. 'Create New Repo' button se bana lein!", true);
+    } else {
+      toast(e.message, true);
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function persistGhInputs() {
+  const token = $("ghToken").value.trim();
+  if (token) localStorage.setItem(LS.token, token);
+  localStorage.setItem(LS.owner, $("ghOwner").value.trim());
+  localStorage.setItem(LS.repo, $("ghRepo").value.trim());
+  localStorage.setItem(LS.branch, $("ghBranch").value.trim() || "main");
+  updateConnPill();
+}
+
+function updateConnPill() {
+  const s = getGhSettings();
+  const pill = $("connPill");
+  if (s.token && s.owner && s.repo) {
+    pill.textContent = "● Ready";
+    pill.className = "conn-pill ok";
+  } else if (s.owner && s.repo) {
+    pill.textContent = "No token";
+    pill.className = "conn-pill warn";
+  } else {
+    pill.textContent = "Setup needed";
+    pill.className = "conn-pill";
+  }
+}
+
+async function autoDetectUser() {
+  persistGhInputs();
+  try {
+    const u = await ghApi("/user");
+    if (u && u.login) {
+      $("ghOwner").value = u.login;
+      localStorage.setItem(LS.owner, u.login);
+      if (!$("ghRepo").value.trim()) {
+        $("ghRepo").value = "flexyo-data";
+        localStorage.setItem(LS.repo, "flexyo-data");
+      }
+      updateConfigUrlPreview();
+      updateConnPill();
+      toast("✅ Username mil gaya: " + u.login);
+    }
+  } catch (e) { toast(e.message, true); }
+}
+
+async function createRepoFlow(btn) {
+  persistGhInputs();
+  const { owner, repo } = getGhSettings();
+  if (!getGhSettings().token) { toast("Pehle GitHub Token daalein", true); switchTab("setup"); return; }
+  if (!owner) { await autoDetectUser(); }
+  const finalOwner = getGhSettings().owner;
+  const finalRepo = $("ghRepo").value.trim() || "flexyo-data";
+  $("ghRepo").value = finalRepo;
+  persistGhInputs();
+  if (!confirm(`Public GitHub repo "${finalOwner}/${finalRepo}" banana hai? Isme config aur updates rahenge.`)) return;
+
+  if (btn) { btn.disabled = true; }
+  try {
+    try {
+      await ghApi(`/repos/${finalOwner}/${finalRepo}`);
+      toast("Repo pehle se maujood hai — connect kar rahe hain");
+    } catch (e) {
+      if (!(e.message || "").includes("404")) throw e;
+      await ghApi("/user/repos", {
+        method: "POST",
+        body: { name: finalRepo, private: false, description: "Flexyo remote config and app updates", auto_init: true }
+      });
+      toast("✅ Repo ban gaya: " + finalOwner + "/" + finalRepo);
+    }
+    // Ensure local branch matches new repo's default branch
+    const info = await ghApi(`/repos/${finalOwner}/${finalRepo}`);
+    const defBr = info.default_branch || "main";
+    $("ghBranch").value = defBr;
+    localStorage.setItem(LS.branch, defBr);
+
+    // Bootstrap config.json
+    const cfg = collectFormConfig(liveConfig || defaultConfig());
+    await commitFilesToRepo({ "config.json": { text: JSON.stringify(cfg, null, 2) } }, "Initial Flexyo config");
+    liveConfig = cfg;
+    fillFormFromConfig(cfg);
+    toast("🎉 Repo + config ready! Ab Control tab se sab manage karein.");
+    switchTab("control");
+  } catch (e) {
+    toast("Repo create error: " + e.message, true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function confirmForgetToken() {
+  if (!confirm("Is browser se saved GitHub token hata dein?")) return;
+  localStorage.removeItem(LS.token);
+  $("ghToken").value = "";
+  updateConnPill();
+  toast("Token removed from browser");
+}
+
+/* ==================== INIT ==================== */
+window.addEventListener("DOMContentLoaded", () => {
+  $("ghToken").value = localStorage.getItem(LS.token) || "";
+  $("ghOwner").value = localStorage.getItem(LS.owner) || "amankhwn";
+  $("ghRepo").value = localStorage.getItem(LS.repo) || "flexyo-data";
+  $("ghBranch").value = localStorage.getItem(LS.branch) || "main";
+
+  ["ghOwner", "ghRepo", "ghBranch", "ghToken"].forEach(id => {
+    $(id).addEventListener("input", () => { persistGhInputs(); updateConfigUrlPreview(); });
+  });
+
+  fillFormWithDefaultsIfEmpty();
+  updateConfigUrlPreview();
+  updateConnPill();
+  refreshSecretUi();
+  loadLiveStatus(false);
+});
+</script>
+</body>
+</html>
