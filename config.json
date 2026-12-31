@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-31T15:08:53Z",
+  "appMode": "free",
+  "priceLabel": "",
+  "dialogTitle": "Flexyo Premium",
+  "dialogMessage": "Is app ko unlock karne ke liye payment karna zaroori hai. Payment ke liye Telegram par personally contact karein.",
+  "telegramUrl": "",
+  "telegramLabel": "Telegram par contact karein",
+  "showTelegramButton": true,
+  "maintenanceTitle": "Maintenance Chal Raha Hai",
+  "maintenanceMessage": "Flexyo abhi update ho raha hai. Thoda wait karein — hum jald hi wapas aa rahe hain.",
+  "latestVersionCode": 9,
+  "latestVersionName": "1.6",
+  "apkUrl": "",
+  "updateNotes": "",
+  "forceUpdate": false,
+  "aiKeyMode": "user",
+  "aiProvider": "gemini",
+  "aiModel": "gemini-3.5-flash-lite",
+  "aiKeyEnc": ""
+}
