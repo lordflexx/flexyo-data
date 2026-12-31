@@ -947,7 +947,20 @@ async function ghApi(path, opts = {}) {
 }
 
 async function fetchRemoteConfigRaw() {
-  const { owner, repo, branch } = getGhSettings();
+  const { owner, repo, branch, token } = getGhSettings();
+  if (!owner || !repo) throw new Error("Setup tab mein GitHub Owner aur Repo naam daalein.");
+  // With a token, read via GitHub Contents API so we get the latest commit immediately
+  // (raw.githubusercontent.com branch URLs are CDN-cached for ~5 minutes).
+  if (token) {
+    const data = await ghApi(`/repos/${owner}/${repo}/contents/config.json?ref=${encodeURIComponent(branch)}`);
+    if (data && typeof data.content === "string") {
+      const bin = atob(data.content.replace(/\s/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+    }
+    throw new Error("config.json ka content format sahi nahi mila.");
+  }
   const url = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/config.json?t=` + Date.now();
   const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error("config.json abhi repo mein nahi hai (HTTP " + res.status + ")");
