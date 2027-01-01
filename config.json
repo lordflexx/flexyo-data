@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01T12:03:30.511Z",
-  "appMode": "maintenance",
-  "priceLabel": "99",
+  "updatedAt": "2027-01-01T12:05:02.144Z",
+  "appMode": "paid",
+  "priceLabel": "$10",
   "dialogTitle": "Flexyo Premium",
   "dialogMessage": "Is app ko unlock karne ke liye payment karna zaroori hai. Payment ke liye Telegram par personally contact karein.",
   "telegramUrl": "@SIRRFLEXXX",
