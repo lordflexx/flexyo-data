@@ -372,8 +372,9 @@
 
     <div id="codesContent">
       <div class="card">
-        <h2 class="card-title">🔑 Generate Activation Code</h2>
+        <h2 class="card-title">Generate Activation Code</h2>
         <p class="card-desc">Paid user ko Telegram par payment milne par code bana kar bhejein.</p>
+        <div class="hint" style="margin-bottom:10px; color:#fbbf24">Zaroori: Buyer ko hamesha GitHub release ka latest APK (v1.8.5+) do. Purani <b>Flexyo.apk</b> (v1.0) mein activation system hai hi nahi — usme koi bhi code kaam nahi karega. Universal code (FXU-...) sab phones par chalta hai; Device-Locked sirf ek phone par.</div>
         <div class="radio-cards">
           <div id="ct-device" class="radio-card checked" onclick="selectCodeType('device')">
             <strong>📱 Device-Locked</strong>
@@ -400,11 +401,23 @@
           <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px" id="codeResultType">ACTIVATION CODE</div>
           <div class="code-str" id="generatedCodeText"></div>
           <div class="btn-row" style="margin-top:14px">
-            <button class="btn btn-sm btn-outline-red" onclick="copyGeneratedCode()">📋 Copy</button>
-            <button class="btn btn-sm btn-green" onclick="shareCodeTelegram()">✈️ Telegram Share</button>
+            <button class="btn btn-sm btn-outline-red" onclick="copyGeneratedCode()">Copy Code</button>
+            <button class="btn btn-sm" onclick="copyBuyerMessage()">Copy Full Message</button>
+            <button class="btn btn-sm btn-green" onclick="shareCodeTelegram()">Telegram Share</button>
             <button class="btn btn-sm" onclick="shareCodeWhatsapp()">💬 WhatsApp</button>
           </div>
         </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">✅ Code Verify Karein</h2>
+        <p class="card-desc">Agar buyer bol raha hai code kaam nahi kar raha, code yahan paste karke check karein ki code sahi bana hai ya nahi.</p>
+        <label class="label">Activation Code (ya buyer ka bheja hua message)</label>
+        <input type="text" id="verifyCodeInput" placeholder="FX-XXXX-XXXX ya FXU-..." autocapitalize="characters">
+        <label class="label">Buyer ka Device ID (sirf Device-Locked code ke liye; Universal ke liye khaali chhod dein)</label>
+        <input type="text" id="verifyDeviceIdInput" placeholder="jaise: 8F3K2M9Q" autocapitalize="characters">
+        <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="verifyEnteredCode()">Verify Code</button>
+        <div id="verifyResultBox" class="hint" style="margin-top:10px"></div>
       </div>
 
       <div class="card">
@@ -570,6 +583,7 @@
 <script>
 /* ==================== BUILD INJECTED VALUES ==================== */
 const BUILD_MASTER_SECRET_HEX = "";
+const EXPECTED_SECRET_SHA256 = "e3ed276dfe336d7c1a3d3b50a0f14bdc1c1f2845d29dafae89311a18b76acdfa";
 const BUILD_XOR_KEY_HEX = "5dcf4ea5345263d91a561cf887835485";
 
 /* ==================== CORE CRYPTO & ENCODING (pure JS, offline) ==================== */
@@ -706,13 +720,49 @@ const FlexyoCore = (() => {
   }
 
   // Device-locked code: HMAC("flexyo-dev-v1|" + normalizedDeviceId) -> first 5 bytes -> 8 base32 chars
+  function normalizeDeviceIdForCode(id) {
+    let norm = normalizeDeviceId(id);
+    if (norm.startsWith("FX") && norm.length === 10) norm = norm.slice(2);
+    return norm;
+  }
+
   function computeDeviceCode(secretHex, deviceId) {
-    const norm = normalizeDeviceId(deviceId);
+    const norm = normalizeDeviceIdForCode(deviceId);
     if (norm.length < 4) throw new Error("Device ID kam se kam 4 characters ka hona chahiye.");
     const msg = utf8Bytes("flexyo-dev-v1|" + norm);
     const mac = hmacSha256(hexToBytes(secretHex), msg);
     const part = b32Encode(mac.slice(0, 5));
     return "FX-" + part.slice(0, 4) + "-" + part.slice(4, 8);
+  }
+
+  function extractCodeCandidates(input) {
+    const out = [];
+    const raw = (input || "").toUpperCase();
+    const reUni = /FXU[\s-]?[A-Z2-9]{8}[\s-]?[A-Z2-9]{8}/g;
+    let m;
+    while ((m = reUni.exec(raw)) !== null) out.push(normalizeCode(m[0]));
+    const reDev = /(?:^|[^A-Z0-9])(FX[\s-]?[A-Z2-9]{4}[\s-]?[A-Z2-9]{4})(?![A-Z0-9])/g;
+    while ((m = reDev.exec(raw)) !== null) out.push(normalizeCode(m[1]));
+    const direct = normalizeCode(raw);
+    if (direct) out.push(direct);
+    return out;
+  }
+
+  function verifyCode(secretHex, deviceId, input) {
+    if (!secretHex) return false;
+    const candidates = extractCodeCandidates(input);
+    const expectedDev = normalizeCode(computeDeviceCode(secretHex, deviceId || "0000"));
+    for (const norm of candidates) {
+      if (norm === expectedDev) return true;
+      if (norm.length === 19 && norm.startsWith("FXU")) {
+        const salt = norm.slice(3, 11);
+        const macStr = norm.slice(11);
+        const mac = hmacSha256(hexToBytes(secretHex), utf8Bytes("flexyo-uni-v1|" + salt));
+        const expectedMac = b32Encode(mac.slice(0, 5));
+        if (expectedMac === macStr) return true;
+      }
+    }
+    return false;
   }
 
   // Universal code: 5 random bytes salt -> 8 chars, mac 5 bytes -> 8 chars: FXU-XXXXXXXX-XXXXXXXX
@@ -745,9 +795,17 @@ const FlexyoCore = (() => {
     return new TextDecoder().decode(out);
   }
 
+  function sha256HexOfString(str) {
+    const bytes = sha256Bytes(utf8Bytes(str));
+    let hex = "";
+    for (let i = 0; i < bytes.length; i++) hex += ("0" + bytes[i].toString(16)).slice(-2);
+    return hex;
+  }
+
   return {
     hexToBytes, bytesToBase64, base64ToBytes, b32Encode, sha256Bytes, hmacSha256,
-    normalizeDeviceId, normalizeCode, computeDeviceCode, generateUniversalCode,
+    normalizeDeviceId, normalizeDeviceIdForCode, normalizeCode,
+    computeDeviceCode, generateUniversalCode, verifyCode, sha256HexOfString,
     xorObfuscate, xorDeobfuscate
   };
 })();
@@ -1141,29 +1199,46 @@ function openPreview() {
 function closePreview() { $("previewModal").classList.remove("show"); }
 
 /* ==================== CODES TAB ==================== */
+function isValidMasterSecretForApp(sec) {
+  const clean = (sec || "").trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(clean)) return false;
+  try { return FlexyoCore.sha256HexOfString(clean) === EXPECTED_SECRET_SHA256; } catch (e) { return false; }
+}
+
 function getEffectiveSecretHex() {
-  if (BUILD_MASTER_SECRET_HEX) return BUILD_MASTER_SECRET_HEX;
-  return (localStorage.getItem(LS.secret) || "").trim();
+  if (isValidMasterSecretForApp(BUILD_MASTER_SECRET_HEX)) {
+    return (BUILD_MASTER_SECRET_HEX || "").trim().toLowerCase();
+  }
+  const stored = (localStorage.getItem(LS.secret) || "").trim().toLowerCase();
+  if (stored && isValidMasterSecretForApp(stored)) return stored;
+  if (stored) { try { localStorage.removeItem(LS.secret); } catch (e) {} }
+  return "";
 }
 
 function refreshSecretUi() {
   const sec = getEffectiveSecretHex();
-  const ok = /^[0-9a-fA-F]{32,}$/.test(sec);
+  const ok = sec.length === 64;
   $("secretLockCard").style.display = ok ? "none" : "block";
   $("codesContent").style.display = ok ? "block" : "none";
   renderCodeHistory();
 }
 
 function unlockMasterSecret() {
-  const val = $("masterSecretInput").value.trim();
-  if (!/^[0-9a-fA-F]{32,128}$/.test(val) || val.length % 2 !== 0) {
-    toast("Master secret 64-character hex hona chahiye (Flexyo-Admin-Secret.txt mein hai)", true);
+  const raw = $("masterSecretInput").value || "";
+  const m = raw.match(/[0-9a-fA-F]{64}/);
+  const val = m ? m[0].toLowerCase() : raw.trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(val)) {
+    toast("Master secret exact 64-character hex hona chahiye (Flexyo-Admin-Secret.txt mein hai)", true);
+    return;
+  }
+  if (!isValidMasterSecretForApp(val)) {
+    toast("Galat Master Secret — ye app ke secret se match nahi karta. Flexyo-Admin-Secret.txt se exact secret copy karein.", true);
     return;
   }
   localStorage.setItem(LS.secret, val);
   $("masterSecretInput").value = "";
   refreshSecretUi();
-  toast("🔓 Master Secret saved in this browser");
+  toast("Master Secret verified — ab valid codes generate honge");
 }
 
 function selectCodeType(t) {
@@ -1189,7 +1264,8 @@ function generateCodeAction() {
     }
     lastGeneratedCode = code;
     $("generatedCodeText").textContent = code;
-    $("codeResultType").textContent = typeLabel;
+    const okGen = FlexyoCore.verifyCode(sec, detail || "0000", code);
+    $("codeResultType").textContent = typeLabel + (okGen ? " • VERIFIED" : " • ERROR");
     $("codeResult").classList.add("show");
 
     const hist = getHistory();
@@ -1249,6 +1325,33 @@ function fallbackCopy(txt) {
   try { document.execCommand("copy"); toast("📋 Copied"); } catch (e) { toast("Copy failed — manually select karein", true); }
   document.body.removeChild(ta);
 }
+function verifyEnteredCode() {
+  const sec = getEffectiveSecretHex();
+  const box = $("verifyResultBox");
+  const code = $("verifyCodeInput").value || "";
+  const dev = $("verifyDeviceIdInput").value || "";
+  if (!sec) { box.textContent = "Pehle Master Secret unlock karein."; box.style.color = "#f87171"; return; }
+  if (!code.trim()) { box.textContent = "Code paste karein."; box.style.color = "#f87171"; return; }
+  let ok = false;
+  try { ok = FlexyoCore.verifyCode(sec, dev || "0000", code); } catch (e) { box.textContent = "Error: " + e.message; box.style.color = "#f87171"; return; }
+  if (ok) {
+    box.textContent = "VALID — Ye code aapke app ke secret se match karta hai. (Device-Locked code ke liye sahi Device ID ke saath test karein.)";
+    box.style.color = "#4ade80";
+  } else {
+    box.textContent = "INVALID — Agar Device-Locked code hai toh Device ID bhi upar sahi daalein; warna code galat phone ke liye bana hai.";
+    box.style.color = "#f87171";
+  }
+}
+
+function buildBuyerMessage(code) {
+  return "Flexyo Premium Activation Code:\n" + code + "\n\nKaise use karein:\n1. Flexyo app kholein (latest version).\n2. Activation dialog me ye code paste karein aur Unlock Flexyo dabayein.\n(Universal code FXU-... kisi bhi phone par chalta hai.)";
+}
+
+function copyBuyerMessage() {
+  if (!lastGeneratedCode) { toast("Pehle code generate karein", true); return; }
+  copyText(buildBuyerMessage(lastGeneratedCode));
+}
+
 function copyGeneratedCode() { if (lastGeneratedCode) copyText(lastGeneratedCode); }
 
 function codeShareMessage(code) {
@@ -1496,8 +1599,8 @@ function confirmForgetToken() {
 /* ==================== INIT ==================== */
 window.addEventListener("DOMContentLoaded", () => {
   $("ghToken").value = localStorage.getItem(LS.token) || "";
-  $("ghOwner").value = localStorage.getItem(LS.owner) || "amankhwn";
-  $("ghRepo").value = localStorage.getItem(LS.repo) || "flexyo-data";
+  $("ghOwner").value = localStorage.getItem(LS.owner) || "";
+  $("ghRepo").value = localStorage.getItem(LS.repo) || "";
   $("ghBranch").value = localStorage.getItem(LS.branch) || "main";
 
   ["ghOwner", "ghRepo", "ghBranch", "ghToken"].forEach(id => {
